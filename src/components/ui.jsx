@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { copyText } from '../lib/util.js';
 
 const Ctx = createContext(null);
@@ -11,8 +12,8 @@ export function UIProvider({ children }) {
   const timer = useRef();
   const confirm = useCallback((message, { title = 'Please confirm', danger = true, okLabel = 'Confirm' } = {}) =>
     new Promise((resolve) => setDlg({ message, title, danger, okLabel, resolve })), []);
-  const toast = useCallback((m) => {
-    setToastMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToastMsg(''), 2600);
+  const toast = useCallback((m, ms = 2600) => {
+    setToastMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToastMsg(''), ms);
   }, []);
   const close = (v) => { dlg.resolve(v); setDlg(null); };
   return (
@@ -87,7 +88,19 @@ export function Tabs({ tabs, value, onChange }) {
 }
 
 export const Sample = () => <Badge kind="warn">sample</Badge>;
-export const LocalNote = () => <Alert kind="info">All records are <b>local to this browser</b> and manually entered. Nothing here is live network data.</Alert>;
+export const LocalNote = () => <p className="note small muted"><span aria-hidden>ⓘ</span> Records are <b>local to this browser</b> and manually entered. Nothing here is live network data.</p>;
+
+/** Friendly empty state with an optional primary call to action (link). */
+export function EmptyState({ icon = '📭', title, children, to, cta }) {
+  return (
+    <div className="empty">
+      <div className="empty-ico" aria-hidden>{icon}</div>
+      <b>{title}</b>
+      {children && <p className="muted small">{children}</p>}
+      {to && cta && <Link className="btn primary" to={to}>{cta}</Link>}
+    </div>
+  );
+}
 
 export function List({ items }) {
   if (!items || !items.length) return <span className="muted">&mdash;</span>;

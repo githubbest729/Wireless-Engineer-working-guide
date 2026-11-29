@@ -11,7 +11,7 @@
 
 export const DB_NAME = 'weg-db';
 export const DB_VERSION = 1;
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const STORES = ['sites', 'devices', 'links', 'cutovers', 'validations', 'support', 'assets', 'templates', 'notes', 'kv'];
 
 const MIGRATIONS = {
