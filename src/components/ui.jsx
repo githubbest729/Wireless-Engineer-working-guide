@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { copyText } from '../lib/util.js';
+import Icon, { hasIcon } from './Icon.jsx';
 
 const Ctx = createContext(null);
 export const useUI = () => useContext(Ctx);
@@ -91,10 +92,10 @@ export const Sample = () => <Badge kind="warn">sample</Badge>;
 export const LocalNote = () => <p className="note small muted"><span aria-hidden>ⓘ</span> Records are <b>local to this browser</b> and manually entered. Nothing here is live network data.</p>;
 
 /** Friendly empty state with an optional primary call to action (link). */
-export function EmptyState({ icon = '📭', title, children, to, cta }) {
+export function EmptyState({ icon = 'inbox', title, children, to, cta }) {
   return (
     <div className="empty">
-      <div className="empty-ico" aria-hidden>{icon}</div>
+      <div className="empty-ico" aria-hidden>{hasIcon(icon) ? <Icon name={icon} size={28} /> : icon}</div>
       <b>{title}</b>
       {children && <p className="muted small">{children}</p>}
       {to && cta && <Link className="btn primary" to={to}>{cta}</Link>}

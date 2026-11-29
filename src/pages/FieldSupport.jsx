@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useActiveSiteRecord } from '../lib/activeSite.js';
+import { useEffect, useState } from 'react';
 import { useStore, fmtDate, download } from '../lib/util.js';
 import { CUTOVER_PHASES } from '../data/cutover.js';
 import { isIPv4, isVlan } from '../lib/net.js';
@@ -34,6 +35,10 @@ export default function FieldSupport() {
   const [tab, setTab] = useState('form');
   const [f, setF] = useState({ ...EMPTY });
   const [checked, setChecked] = useState({});
+  const active = useActiveSiteRecord();
+  const [onlyActive, setOnlyActive] = useState(true);
+  // Pre-fill the site for a new case from the global active site (never overwrites what you typed).
+  useEffect(() => { if (active) setF((x) => (x.siteId ? x : { ...x, siteId: active.siteId })); }, [active?.siteId]); // eslint-disable-line
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   const errs = {};
   if (f.ip && !isIPv4(f.ip)) errs.ip = 'Invalid IPv4 address';
@@ -91,7 +96,8 @@ export default function FieldSupport() {
       {tab === 'cases' && (
         <>
           {!items.length && <div className="card">No saved cases yet.</div>}
-          {[...items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((c) => (
+          {active && <label className="row small"><input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> Only active site <b className="mono">{active.siteId}</b></label>}
+          {[...items].filter((c) => !onlyActive || !active || c.siteId === active.siteId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((c) => (
             <details key={c.id}><summary>{c.siteId}: {c.issue.slice(0, 70)} <span className="muted small">{fmtDate(c.updatedAt)}</span></summary>
               <div><Code>{c.summary}</Code>
                 <div className="row"><CopyButton text={c.summary} /><button onClick={() => { setF({ ...EMPTY, ...c }); setChecked(c.steps || {}); setTab('form'); }}>Edit</button><button onClick={() => download(`support-${c.siteId}.txt`, c.summary)}>Download</button><button className="danger" onClick={async () => { if (await confirm('Delete this saved case?', { okLabel: 'Delete' })) remove(c.id); }}>Delete</button></div></div></details>

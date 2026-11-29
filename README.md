@@ -11,7 +11,7 @@ Live URL (after deployment): https://githubbest729.github.io/Wireless-Engineer-w
 | Module | What it does |
 |---|---|
 | Dashboard | Workspace overview: saved sites, cutover and validation progress, recent cases, quick links. All figures come from your local records. |
-| Fundamentals | 24 topics, each with what/why/deployment use/failure symptoms/troubleshooting/commands/field tips. |
+| Fundamentals | 28 topics (incl. Wi-Fi 7, 6 GHz/AFC, WPA3, PoE 802.3bt) with category chips, search highlighting, pinning, a sticky "On this page" list, rule-of-thumb and pitfall callouts, an RF threshold cheat sheet, a channel/width visualizer (US plan) and an RF converter. |
 | Site Documentation | Create, edit and delete site records (all spec'd fields), editable report template, printable/HTML/Markdown reports, CSV and JSON export, CSV import. |
 | Topology & Port Maps | Structured device and link builder, port-mapping table, exportable Mermaid diagram. |
 | Cutover Operations | 13 phases with expected results, verification, risks, troubleshooting and required docs; per-site checklists with timestamps, save/resume, GO / HOLD / ESCALATE decision, rollback plan, exportable report. |
@@ -26,6 +26,12 @@ Live URL (after deployment): https://githubbest729.github.io/Wireless-Engineer-w
 | Engineering Notes | Categorised notes, site association, search, export. |
 | Engineering Tools | Subnet/CIDR calculator, VLAN planner, IP validator, MAC formatter, throughput converter, dBm/mW, RSSI/SNR reference, link budget (free-space), latency/loss evaluator, port-map generator, cutover readiness calculator. |
 | Settings | Theme, backup export/import (validated, merge or replace), sample-data removal/reset, clear data, version, install and offline status. |
+
+### Navigation and ergonomics
+- Collapsible grouped sidebar, mobile bottom bar, breadcrumbs, uniform SVG icons.
+- `Ctrl/Cmd+K` or `/` command palette; `g` then `d`/`s`/`c`/`f`/`v`/`i`/`m`/`t`/`n`/`r` to jump; `?` lists shortcuts.
+- Global **active site** (header selector) drives the dashboard, Cutover, Validation, Field Support, IPAM (filter) and Notes (filter).
+- Field mode (`Aa`) for bright light, dark/light themes.
 
 ### Safety rules built in
 - **Acceptance is never assumed.** A site is `ACCEPTED` only when every required validation item is recorded as Pass (an N/A on a required item needs a justification). Empty results read `INCOMPLETE`.

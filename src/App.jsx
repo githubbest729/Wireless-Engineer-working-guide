@@ -6,6 +6,7 @@ import { seedSampleData } from './data/sampleData.js';
 import { kvGet } from './lib/db.js';
 import { searchContent } from './lib/search.js';
 import { Badge, useUI } from './components/ui.jsx';
+import Icon from './components/Icon.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import { useStore } from './lib/util.js';
 import { useActiveSite, setActiveSite } from './lib/activeSite.js';
@@ -29,12 +30,12 @@ import Settings from './pages/Settings.jsx';
 
 // Grouped navigation: daily field tools first, reference material last.
 export const GROUPS = [
-  ['Field Ops', [['/', 'Dashboard', '🏠'], ['/sites', 'Site Documentation', '📍'], ['/cutover', 'Cutover Operations', '🔁'], ['/support', 'Field Support', '🎧'], ['/validation', 'Validation & Acceptance', '✅'], ['/topology', 'Topology & Port Maps', '🕸️']]],
-  ['Network Tools', [['/ipam', 'IPAM & Assets', '🗂️'], ['/templates', 'Configuration Templates', '🧩'], ['/commands', 'Command Reference', '⌨️'], ['/tools', 'Engineering Tools', '🧮'], ['/automation', 'Network Automation', '🤖']]],
-  ['Reference', [['/troubleshooting', 'Troubleshooting', '🛠️'], ['/fundamentals', 'Fundamentals', '📘'], ['/sops', 'SOP Library', '📋'], ['/notes', 'Engineering Notes', '📝'], ['/settings', 'Settings', '⚙️']]],
+  ['Field Ops', [['/', 'Dashboard', 'home'], ['/sites', 'Site Documentation', 'pin'], ['/cutover', 'Cutover Operations', 'repeat'], ['/support', 'Field Support', 'headset'], ['/validation', 'Validation & Acceptance', 'check'], ['/topology', 'Topology & Port Maps', 'network']]],
+  ['Network Tools', [['/ipam', 'IPAM & Assets', 'database'], ['/templates', 'Configuration Templates', 'code'], ['/commands', 'Command Reference', 'terminal'], ['/tools', 'Engineering Tools', 'calc'], ['/automation', 'Network Automation', 'bot']]],
+  ['Reference', [['/troubleshooting', 'Troubleshooting', 'wrench'], ['/fundamentals', 'Fundamentals', 'book'], ['/sops', 'SOP Library', 'clipboard'], ['/notes', 'Engineering Notes', 'pen'], ['/settings', 'Settings', 'sliders']]],
 ];
 export const NAV = GROUPS.flatMap(([, l]) => l);
-const BOTTOM = [['/', 'Home', '🏠'], ['/cutover', 'Cutover', '🔁'], ['/ipam', 'IPAM', '🗂️'], ['/commands', 'Commands', '⌨️']];
+const BOTTOM = [['/', 'Home', 'home'], ['/cutover', 'Cutover', 'repeat'], ['/ipam', 'IPAM', 'database'], ['/commands', 'Commands', 'terminal']];
 const GO_KEYS = { d: '/', s: '/sites', c: '/cutover', f: '/support', v: '/validation', i: '/ipam', m: '/commands', t: '/tools', n: '/notes', r: '/troubleshooting' };
 
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -55,6 +56,22 @@ function SearchPage() {
         </div>
       ))}
     </>
+  );
+}
+
+const SITE_PAGES = ['/sites', '/cutover', '/validation', '/support', '/ipam', '/notes'];
+function Breadcrumbs({ sites, activeId }) {
+  const { pathname } = useLocation();
+  if (pathname === '/') return null;
+  let grp = null, label = null;
+  for (const [g, list] of GROUPS) { const hit = list.find(([to]) => to === pathname); if (hit) { grp = g; label = hit[1]; } }
+  if (!label) return null;
+  const site = SITE_PAGES.includes(pathname) ? (sites.find((x) => x.id === activeId) || sites[0]) : null;
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      <Link to="/">Dashboard</Link><span aria-hidden>/</span><span>{grp}</span><span aria-hidden>/</span><span className="cur" aria-current="page">{label}</span>
+      {site && <><span aria-hidden>/</span><span className="mono">{site.siteId}</span></>}
+    </nav>
   );
 }
 
@@ -110,7 +127,7 @@ export default function App() {
     if (await confirm('Reload now to install the update? Save any open form first: unsaved edits would be lost.', { title: 'Update ready', danger: false, okLabel: 'Reload & update' })) updateServiceWorker(true);
   };
   const side = (to, label, ico) => (
-    <NavLink key={to} to={to} end={to === '/'} title={collapsed ? label : undefined} className={({ isActive }) => (isActive ? 'active' : '')}><span className="ico" aria-hidden>{ico}</span><span className="lbl">{label}</span></NavLink>
+    <NavLink key={to} to={to} end={to === '/'} title={collapsed ? label : undefined} className={({ isActive }) => (isActive ? 'active' : '')}><span className="ico"><Icon name={ico} /></span><span className="lbl">{label}</span></NavLink>
   );
 
   return (
@@ -128,7 +145,7 @@ export default function App() {
       <div className="main">
         <header className="top">
           <button className="menu-btn" aria-label="Open menu" onClick={() => setOpen(true)}>☰</button>
-          <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search and jump (Ctrl+K)"><span aria-hidden>🔍</span><span className="sh">Search or jump to…</span><kbd>Ctrl K</kbd></button>
+          <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search and jump (Ctrl+K)"><Icon name="search" /><span className="sh">Search or jump to…</span><kbd>Ctrl K</kbd></button>
           {sites.length > 0 && (
             <label className="active-site" title="Active site: used by the dashboard">
               <span className="sr">Active site</span>
@@ -138,14 +155,15 @@ export default function App() {
             </label>
           )}
           <span className="sp" />
-          {needRefresh && <button className="pill warn" onClick={applyUpdate}>⬆<span className="pl"> Update ready</span></button>}
-          {reminder && <Link className="pill warn" to="/settings" title="No backup exported in the last 14 days. Your data lives only in this browser.">💾<span className="pl"> Backup due</span></Link>}
+          {needRefresh && <button className="pill warn" onClick={applyUpdate}><Icon name="up" size={14} /><span className="pl"> Update ready</span></button>}
+          {reminder && <Link className="pill warn" to="/settings" title="No backup exported in the last 14 days. Your data lives only in this browser."><Icon name="download" size={14} /><span className="pl"> Backup due</span></Link>}
           <span className="status" title={online ? 'Browser reports a network connection' : 'No connection: app works offline'}><span className={`dot ${online ? '' : 'off'}`} /><span className="sh">{online ? 'Online' : 'Offline'}</span></span>
           <button className={field ? 'primary' : ''} aria-pressed={field} title="Field mode: larger text and higher contrast for bright light" onClick={() => setField(!field)}>Aa</button>
-          <button aria-label="Toggle theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀️' : '🌙'}</button>
+          <button aria-label="Toggle theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
           <button aria-label="Keyboard shortcuts" className="sh" onClick={() => setHelp(true)}>?</button>
         </header>
         <main className="content" id="main">
+          <Breadcrumbs sites={sites} activeId={activeId} />
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/fundamentals" element={<Fundamentals />} />
@@ -169,8 +187,8 @@ export default function App() {
         </main>
       </div>
       <nav className="bottom" aria-label="Quick navigation">
-        {BOTTOM.map(([to, l, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}><span aria-hidden>{i}</span>{l}</NavLink>)}
-        <button onClick={() => setOpen(true)}><span aria-hidden>☰</span>More</button>
+        {BOTTOM.map(([to, l, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}><Icon name={i} size={20} />{l}</NavLink>)}
+        <button onClick={() => setOpen(true)}><Icon name="menu" size={20} />More</button>
       </nav>
       <CommandPalette open={palette} onClose={() => setPalette(false)} pages={NAV} />
       {help && (

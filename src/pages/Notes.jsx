@@ -1,3 +1,4 @@
+import { useActiveSiteRecord } from '../lib/activeSite.js';
 import { useState } from 'react';
 import { useStore, download, today, fmtDate } from '../lib/util.js';
 import { TextField, AreaField, SelectField, Alert, LocalNote, Sample, Badge, useUI } from '../components/ui.jsx';
@@ -12,8 +13,10 @@ export default function Notes() {
   const [form, setForm] = useState(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const active = useActiveSiteRecord();
+  const [onlyActive, setOnlyActive] = useState(true);
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
-  const rows = items.filter((n) => (!cat || n.category === cat) && (!q || JSON.stringify(n).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  const rows = items.filter((n) => (!cat || n.category === cat) && (!onlyActive || !active || !n.site || n.site === active.siteId) && (!q || JSON.stringify(n).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -28,7 +31,8 @@ export default function Notes() {
       <LocalNote />
       <Alert kind="warn">Private to this browser. Do not store passwords, tokens or other secrets in notes.</Alert>
       <div className="row no-print" style={{ marginBottom: 10 }}>
-        <button className="primary" onClick={() => setForm({ ...EMPTY })}>+ New note</button>
+        <button className="primary" onClick={() => setForm({ ...EMPTY, site: active?.siteId || '' })}>+ New note</button>
+        {active && <label className="row small"><input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> Active site + unassigned <b className="mono">{active.siteId}</b></label>}
         <input type="search" placeholder="Search notes…" aria-label="Search notes" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{NOTE_CATS.map((c) => <option key={c}>{c}</option>)}</select>
         <button disabled={!rows.length} onClick={() => download(`notes-${today()}.md`, md(rows), 'text/markdown')}>Export Markdown</button>

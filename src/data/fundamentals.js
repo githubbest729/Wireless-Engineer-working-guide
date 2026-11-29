@@ -1,7 +1,7 @@
 // Module A content. Each topic: what, why, deploy, symptoms, steps, cmds, field.
 const F = (id, title, what, why, deploy, symptoms, steps, cmds, field) => ({ id, title, what, why, deploy, symptoms, steps, cmds, field });
 
-export const FUNDAMENTALS = [
+const BASE = [
   F('wireless', 'Wireless networking fundamentals',
     'Wireless LANs carry Ethernet-style traffic over radio (2.4, 5 and 6 GHz). Clients share the air, so only one device transmits at a time on a channel (half-duplex, contention-based).',
     'Capacity and reliability depend on signal strength, noise, channel utilisation and client behaviour, not only on the wired uplink.',
@@ -195,3 +195,73 @@ export const FUNDAMENTALS = [
     ['ping <mgmt-ip>', 'show logging'],
     ['Never include credentials in notes or tickets']),
 ];
+
+// ---- 2026 additions (US/FCC rules are used as the worked example; other regulatory domains differ) ----
+const NEW = [
+  F('wifi7', 'Wi-Fi 7 (802.11be) in the field',
+    'Wi-Fi 7 adds 320 MHz channels (6 GHz only), 4096-QAM, Multi-Link Operation (MLO: one client uses several bands at once) and multi-RU puncturing so a busy 20 MHz slice no longer blocks a whole wide channel.',
+    'Peak rates and latency improve only when AP, client, uplink and channel plan all support it. A 2.5/5/10GbE uplink and sufficient PoE are normally needed to use the radios fully.',
+    'Confirm the AP generation, the uplink speed on the switch port and the PoE class before mounting. Confirm which SSIDs and bands the design enables for MLO.',
+    ['Client shows Wi-Fi 6 only', 'Speeds capped near 1 Gbps', 'AP runs reduced radios'],
+    ['Check client Wi-Fi 7 / MLO support', 'Check switch port speed (multigig?)', 'Check PoE class actually negotiated', 'Check channel width in the RF profile'],
+    ['Cisco IOS: show power inline <int>', 'Cisco IOS: show interfaces status', 'Linux: iw dev wlan0 link'],
+    ['MLO and 320 MHz behaviour is vendor and firmware specific: verify against the vendor release notes', 'A client that does not support 6 GHz or MLO will fall back to older behaviour']),
+  F('afc6', '6 GHz, low-power indoor and AFC',
+    'In the US the 6 GHz band (5.925 to 7.125 GHz) offers 59 x 20 MHz channels. Indoor low-power (LPI) APs need no coordination. Standard-power APs must query an Automated Frequency Coordination (AFC) system for permitted channels and power.',
+    'Wrong power class or missing AFC approval leaves the 6 GHz radio disabled or limited, which looks like "6 GHz SSID not visible".',
+    'Confirm whether the site design uses LPI or standard power, the AP location accuracy requirements and the regulatory domain set on the AP/controller.',
+    ['6 GHz radio down or reduced', '6 GHz SSID missing', 'Clients only see 5 GHz'],
+    ['Check regulatory domain', 'Check AP radio state and power class', 'Check AFC status in the controller (standard power only)', 'Check client supports 6 GHz'],
+    ['Linux: iw reg get', 'Linux: iw dev wlan0 info'],
+    ['Rules differ outside the US: do not assume channel counts or power limits', '6 GHz needs WPA3 or OWE: see the WPA3 topic']),
+  F('wpa3', 'WPA3 and 6 GHz security gotchas',
+    'WPA3-Personal uses SAE, WPA3-Enterprise uses 802.1X with stronger options. OWE gives encrypted open networks. Protected Management Frames (PMF) are mandatory with WPA3. 6 GHz SSIDs may only use WPA3 or OWE.',
+    'Older clients and some IoT devices cannot join PMF-required or SAE-only SSIDs, so "works on the old SSID, fails on the new one" is common.',
+    'Check the security mode per SSID and band in the site profile. Transition mode (WPA2 + WPA3) works on 2.4/5 GHz but not on 6 GHz.',
+    ['Client repeatedly fails to join', 'Association succeeds then drops', 'Only some devices fail'],
+    ['Check SSID security and PMF setting', 'Check client WPA3 support and driver', 'Test with a known-good client', 'Check RADIUS reachability for 802.1X'],
+    ['Linux: nmcli dev wifi list', 'Windows: netsh wlan show interfaces'],
+    ['Never write Wi-Fi keys or RADIUS secrets into notes or tickets']),
+  F('poebt', 'PoE budgets: 802.3af / at / bt',
+    'PoE classes at the power source (PSE): 802.3af 15.4 W, 802.3at 30 W, 802.3bt Type 3 60 W and Type 4 90 W. The powered device (PD) receives less after cable loss: about 12.95 W, 25.5 W, 51 W and 71.3 W.',
+    'Wi-Fi 6E/7 APs frequently need at or bt power for full radios. An underpowered AP may boot but disable radios or USB ports.',
+    'Check the AP datasheet power requirement, the switch total PoE budget and the per-port allocation, and keep cable runs within 100 m.',
+    ['AP boots but radios reduced', 'Port flaps under load', 'Power denied or "faulty"'],
+    ['show power inline', 'Check the switch total PoE budget', 'Check the class negotiated (LLDP-MDI)', 'Try another port or a shorter cable'],
+    ['Cisco IOS: show power inline', 'Cisco IOS: show power inline <int> detail', 'Cisco IOS: show logging'],
+    ['Budget is shared across all ports on the switch or PSU', 'Poor or aluminium-clad cable raises loss: use proper copper']),
+];
+
+// Presentation metadata layered on top of the topic content: category, rule of thumb, pitfall, thresholds.
+export const CATEGORIES = ['RF & Wi-Fi', 'Switching & PoE', 'IP & Services', 'Management'];
+const META = {
+  wireless: { cat: 0, rule: 'Test at the planned coverage edge, not next to the AP. Aim for roughly -67 dBm or better with SNR of 25 dB or more where voice or video is expected.', pitfall: 'A strong RSSI does not mean a healthy link: noise, retries and channel utilization decide real throughput.', th: [['RSSI', '≥ -67 dBm'], ['SNR', '≥ 25 dB'], ['Retries', '< 10 %']] },
+  'wifi-arch': { cat: 0, rule: 'Know where the AP gets its config and where client traffic exits before you troubleshoot.', pitfall: 'Assuming the controller model: tunneled, local-switching and cloud-managed APs fail in different places.' },
+  '80211': { cat: 0, rule: 'Capability is the lowest common denominator of AP, client, width and spatial streams.', pitfall: 'Expecting 6 GHz or 160 MHz on a client that does not support it.' },
+  ap: { cat: 0, rule: 'Label, record serial/MAC and location before it goes on the ceiling.', pitfall: 'Mounting first, then finding the wrong port or no PoE.' },
+  wlc: { cat: 0, rule: 'An AP that cannot reach its controller usually serves nothing. Check reachability from the AP VLAN first.', pitfall: 'Changing controller settings without authorization.' },
+  ssid: { cat: 0, rule: 'SSID, security mode and VLAN mapping must match the site profile.', pitfall: 'Associated clients with no IP: wrong VLAN mapping or no DHCP on that VLAN.' },
+  vlans: { cat: 1, rule: 'Verify access VLAN, trunk allowed list and native VLAN at both ends.', pitfall: 'Native VLAN mismatch and VLANs missing from the trunk allowed list.' },
+  l2l3: { cat: 1, rule: 'Locate the fault at the lowest failing layer: link, then VLAN, then IP, then services.' },
+  switching: { cat: 1, rule: 'MAC address table entries prove which port and VLAN a device is really on.' },
+  routing: { cat: 2, rule: 'Ping the gateway, then beyond. Reachability stops where routing or the default gateway is wrong.' },
+  dhcp: { cat: 2, rule: 'No lease: check VLAN, DHCP relay (helper) and scope exhaustion in that order.', pitfall: 'A 169.254.x.x address means the client got no DHCP answer.' },
+  dns: { cat: 2, rule: 'If ping by IP works but names fail, it is DNS.' },
+  arp: { cat: 2, rule: 'A duplicate IP often shows as an ARP entry flipping between two MACs.' },
+  nat: { cat: 2, rule: 'NAT problems appear as one-directional or intermittent reachability.' },
+  tcpip: { cat: 2, rule: 'Work up the stack: link, IP, ports.' },
+  subnetting: { cat: 2, rule: 'Usable hosts = 2^(32 - prefix) - 2. Check the mask before you check the cable.', pitfall: 'A wrong mask passes ping to some hosts and fails to others.' },
+  addressing: { cat: 2, rule: 'Record the IP, mask, gateway and VLAN together: they only make sense as a set.' },
+  media: { cat: 1, rule: 'Fiber: check Tx/Rx light levels and cleanliness. Copper: 100 m limit and all four pairs for gigabit.', pitfall: 'Single-mode optic on multimode fiber, or the reverse.', th: [['Copper run', '≤ 100 m'], ['Gigabit pairs', '4 of 4']] },
+  poe: { cat: 1, rule: 'Confirm class and switch budget before blaming the AP.', th: [['af', '15.4 W'], ['at', '30 W'], ['bt T3/T4', '60 / 90 W']] },
+  sfp: { cat: 1, rule: 'Match optic type, wavelength and fiber type at both ends; check vendor compatibility.', pitfall: 'Third-party optics rejected by the switch.' },
+  interfaces: { cat: 1, rule: 'Map interface names to physical ports using descriptions and LLDP/CDP.' },
+  negotiation: { cat: 1, rule: 'Auto on both ends unless the design says otherwise.', pitfall: 'Fixed speed on one end and auto on the other gives duplex mismatch.' },
+  mtu: { cat: 1, rule: 'Test with do-not-fragment pings: 1472 data bytes proves a 1500-byte path.', th: [['IP MTU', '1500'], ['DF ping size', '1472']] },
+  nms: { cat: 3, rule: 'Acceptance usually needs the device visible with the correct name, IP and state.', pitfall: 'Credentials pasted into tickets.' },
+  wifi7: { cat: 0, rule: 'Wi-Fi 7 needs a capable uplink and enough PoE to deliver its benefits.', pitfall: 'A 1 Gbps uplink caps a Wi-Fi 7 AP.', th: [['Max width', '320 MHz (6 GHz)'], ['Modulation', '4096-QAM']] },
+  afc6: { cat: 0, rule: 'LPI indoor needs no AFC. Standard power does.', pitfall: 'Assuming US channel counts and power in other regions.', th: [['US 6 GHz', '59 x 20 MHz'], ['LPI EIRP', '30 dBm max']] },
+  wpa3: { cat: 0, rule: '6 GHz SSIDs must use WPA3 or OWE. No transition mode on 6 GHz.', pitfall: 'Legacy IoT clients cannot do PMF-required or SAE-only networks.' },
+  poebt: { cat: 1, rule: 'Check AP power requirement against the PD value, not the PSE value.', pitfall: 'Radios silently reduced on underpowered ports.', th: [['af PD', '12.95 W'], ['at PD', '25.5 W'], ['bt T3 PD', '51 W'], ['bt T4 PD', '71.3 W']] },
+};
+export const FUNDAMENTALS = [...BASE, ...NEW].map((f) => ({ ...f, ...(META[f.id] || {}), cat: CATEGORIES[(META[f.id] || {}).cat ?? 0] }));

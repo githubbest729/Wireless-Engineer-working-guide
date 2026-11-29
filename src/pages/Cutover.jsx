@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStore, download, esc, printReport, reportShell, fmtDate } from '../lib/util.js';
 import { CUTOVER_PHASES, DECISIONS, evaluateCutover, progress } from '../data/cutover.js';
 import { evaluateAcceptance } from '../data/validation.js';
+import { useActiveSite, setActiveSite } from '../lib/activeSite.js';
 import { Alert, Bar, Badge, List, TextField, AreaField, LocalNote, Tabs, useUI } from '../components/ui.jsx';
 import { Link } from 'react-router-dom';
 
@@ -13,11 +14,12 @@ export default function Cutover() {
   const { items: cuts, save } = useStore('cutovers');
   const { items: vals } = useStore('validations');
   const { toast, confirm } = useUI();
-  const [siteRef, setSiteRef] = useState('');
+  const activeId = useActiveSite();
+  const siteRef = sites.some((s) => s.id === activeId) ? activeId : (sites[0]?.id || '');
+  const setSiteRef = setActiveSite; // the header selector and this page share one selection
   const [tab, setTab] = useState('checklist');
   const [note, setNote] = useState('');
 
-  useEffect(() => { if (!siteRef && sites.length) setSiteRef(sites[0].id); }, [sites, siteRef]);
   const site = sites.find((s) => s.id === siteRef);
   const inst = useMemo(() => cuts.find((c) => c.id === `cut-${siteRef}`) || (siteRef ? blank(siteRef) : null), [cuts, siteRef]);
   const val = vals.find((v) => v.id === `val-${siteRef}`);

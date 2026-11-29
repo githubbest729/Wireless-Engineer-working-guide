@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore, download, esc, printReport, reportShell, fmtDate } from '../lib/util.js';
 import { VALIDATION_ITEMS, evaluateAcceptance } from '../data/validation.js';
+import { useActiveSite, setActiveSite } from '../lib/activeSite.js';
 import { Alert, Bar, Badge, Code, LocalNote, useUI } from '../components/ui.jsx';
 
 const blank = (siteRef) => ({ id: `val-${siteRef}`, siteRef, results: {}, required: {}, naJustified: {}, notes: {}, at: {} });
@@ -10,9 +11,10 @@ export default function Validation() {
   const { items: sites } = useStore('sites');
   const { items: vals, save } = useStore('validations');
   const { confirm, toast } = useUI();
-  const [siteRef, setSiteRef] = useState('');
+  const activeId = useActiveSite();
+  const siteRef = sites.some((s) => s.id === activeId) ? activeId : (sites[0]?.id || '');
+  const setSiteRef = setActiveSite; // the header selector and this page share one selection
   const [mode, setMode] = useState('all');
-  useEffect(() => { if (!siteRef && sites.length) setSiteRef(sites[0].id); }, [sites, siteRef]);
   const site = sites.find((s) => s.id === siteRef);
   const rec = useMemo(() => vals.find((v) => v.id === `val-${siteRef}`) || (siteRef ? blank(siteRef) : null), [vals, siteRef]);
   const acc = rec ? evaluateAcceptance(rec.results, rec.required, rec.naJustified) : null;

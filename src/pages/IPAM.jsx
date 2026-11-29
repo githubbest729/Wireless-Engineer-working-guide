@@ -1,3 +1,4 @@
+import { useActiveSiteRecord } from '../lib/activeSite.js';
 import { useMemo, useRef, useState } from 'react';
 import { useStore, download, today, readFileText } from '../lib/util.js';
 import { bulkPut } from '../lib/db.js';
@@ -45,13 +46,15 @@ export default function IPAM() {
   const [q, setQ] = useState('');
   const [fSite, setFSite] = useState('');
   const [fStatus, setFStatus] = useState('');
+  const active = useActiveSiteRecord();
+  const [onlyActive, setOnlyActive] = useState(true);
   const fileRef = useRef();
   const dups = useMemo(() => scanDuplicates(items), [items]);
   const dupCount = dups.ip.size + dups.mac.size + dups.serial.size;
   const sites = [...new Set(items.map((i) => i.site).filter(Boolean))].sort();
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const rows = items.filter((r) => (!q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase())) && (!fSite || r.site === fSite) && (!fStatus || r.status === fStatus));
+  const rows = items.filter((r) => (!q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase())) && (!fSite || r.site === fSite) && (!onlyActive || !active || fSite || !r.site || r.site === active.siteId) && (!fStatus || r.status === fStatus));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -104,9 +107,10 @@ export default function IPAM() {
       {tab === 'assets' && (
         <>
           <div className="row no-print" style={{ marginBottom: 8 }}>
-            <button className="primary" onClick={() => { setForm({ ...EMPTY }); setErrors({}); setTab('edit'); }}>+ New asset</button>
+            <button className="primary" onClick={() => { setForm({ ...EMPTY, site: active?.siteId || '' }); setErrors({}); setTab('edit'); }}>+ New asset</button>
             <input type="search" placeholder="Search…" aria-label="Search assets" value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label="Filter by site" value={fSite} onChange={(e) => setFSite(e.target.value)}><option value="">All sites</option>{sites.map((s) => <option key={s}>{s}</option>)}</select>
+            {active && <label className="row small"><input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> Only active site <b className="mono">{active.siteId}</b></label>}
             <select aria-label="Filter by status" value={fStatus} onChange={(e) => setFStatus(e.target.value)}><option value="">All status</option>{STAT.map((s) => <option key={s}>{s}</option>)}</select>
             <button disabled={!items.length} onClick={() => download(`assets-${today()}.csv`, objectsToCSV(items, COLS), 'text/csv')}>Export CSV</button>
             <button disabled={!items.length} onClick={() => download(`assets-${today()}.json`, JSON.stringify(items, null, 2), 'application/json')}>JSON backup</button>

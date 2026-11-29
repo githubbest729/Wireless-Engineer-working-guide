@@ -26,7 +26,7 @@ export default function CommandPalette({ open, onClose, pages }) {
       { g: 'Quick actions', label: 'Add an engineering note', hint: 'Notes', go: () => nav('/notes') },
       { g: 'Quick actions', label: 'Open subnet calculator', hint: 'Engineering Tools', go: () => nav('/tools') },
     ];
-    pages.forEach(([to, label, ico]) => { if (!terms.length || match(label)) out.push({ g: 'Pages', label: `${ico} ${label}`, hint: to, go: () => nav(to) }); });
+    pages.forEach(([to, label]) => { if (!terms.length || match(label)) out.push({ g: 'Pages', label: label, hint: to, go: () => nav(to) }); });
     sites.forEach((s) => { if (terms.length && match(`${s.siteId} ${s.siteName} ${s.mgmtIp || ''}`)) out.push({ g: 'Sites (sets active site)', label: `${s.siteId} · ${s.siteName}`, hint: s.status, go: () => { setActiveSite(s.id); nav('/'); } }); });
     quick.forEach((x) => { if (!terms.length || match(x.label)) out.push(x); });
     if (terms.length) {

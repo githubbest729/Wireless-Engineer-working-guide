@@ -4,13 +4,14 @@ import { progress, CUTOVER_PHASES, evaluateCutover } from '../data/cutover.js';
 import { VALIDATION_ITEMS, evaluateAcceptance } from '../data/validation.js';
 import { Bar, Badge, Sample, EmptyState } from '../components/ui.jsx';
 import { useActiveSite } from '../lib/activeSite.js';
+import Icon from '../components/Icon.jsx';
 
 const SEG = { Planned: 'var(--muted)', 'In Progress': 'var(--brand)', Hold: 'var(--warn)', Validated: 'var(--ok)', Accepted: 'var(--ok)', Failed: 'var(--bad)' };
 const decKind = (d) => (d === 'GO' ? 'ok' : d === 'HOLD' ? 'warn' : 'bad');
 
 /** Clickable list row: replaces bare underlined links inside cards. */
 const Row = ({ to, ico, title, sub }) => (
-  <Link className="lrow" to={to}><span className="ico" aria-hidden>{ico}</span><span><b>{title}</b>{sub && <span className="muted small"> {sub}</span>}</span><span className="chev" aria-hidden>›</span></Link>
+  <Link className="lrow" to={to}><span className="ico"><Icon name={ico} /></span><span><b>{title}</b>{sub && <span className="muted small"> {sub}</span>}</span><span className="chev" aria-hidden>›</span></Link>
 );
 
 export default function Dashboard() {
@@ -68,7 +69,7 @@ export default function Dashboard() {
       <div className="bento">
         <section className="card hero b7" aria-label="Active site">
           {!site ? (
-            <EmptyState icon="📍" title={ready ? 'No active site yet' : 'Loading…'} to="/sites" cta="+ Create first site">Create a site to start a cutover checklist and validation.</EmptyState>
+            <EmptyState icon="pin" title={ready ? 'No active site yet' : 'Loading…'} to="/sites" cta="+ Create first site">Create a site to start a cutover checklist and validation.</EmptyState>
           ) : (
             <>
               <div className="row spread">
@@ -107,7 +108,7 @@ export default function Dashboard() {
 
         <section className="card b6">
           <h2>Deployment readiness</h2>
-          {!total ? <EmptyState icon="🚧" title="No sites yet" to="/sites" cta="+ Add a site" /> : (
+          {!total ? <EmptyState icon="pin" title="No sites yet" to="/sites" cta="+ Add a site" /> : (
             <>
               <div className="seg" role="img" aria-label={Object.entries(statusCount).map(([k, v]) => `${k} ${v}`).join(', ')}>
                 {Object.entries(statusCount).map(([k, v]) => <i key={k} style={{ flex: v, background: SEG[k] || 'var(--accent)' }} title={`${k}: ${v}`} />)}
@@ -134,15 +135,15 @@ export default function Dashboard() {
 
         <section className="card b6">
           <h2>Recent troubleshooting cases</h2>
-          {!recent.length ? <EmptyState icon="🎧" title="No saved cases" to="/support" cta="Log a case">Cases you save in Field Support appear here.</EmptyState> : recent.map((c) => <div key={c.id} className="small crow"><b className="mono">{c.siteId}</b> {(c.issue || '').slice(0, 60)} <span className="muted">{fmtDate(c.updatedAt)}</span></div>)}
+          {!recent.length ? <EmptyState icon="headset" title="No saved cases" to="/support" cta="Log a case">Cases you save in Field Support appear here.</EmptyState> : recent.map((c) => <div key={c.id} className="small crow"><b className="mono">{c.siteId}</b> {(c.issue || '').slice(0, 60)} <span className="muted">{fmtDate(c.updatedAt)}</span></div>)}
         </section>
 
         <section className="card b6">
           <h2>Quick access</h2>
-          <Row to="/templates" ico="🧩" title="Configuration templates" sub="access, trunk, VLAN, SNMP, NTP" />
-          <Row to="/commands" ico="⌨️" title="Network commands" sub="Cisco, Junos, Aruba, Linux, Windows" />
-          <Row to="/automation" ico="🤖" title="Automation" sub="read-only Python & Ansible" />
-          <Row to="/tools" ico="🧮" title="Engineering tools" sub="subnet, dBm, VLAN planner" />
+          <Row to="/templates" ico="code" title="Configuration templates" sub="access, trunk, VLAN, SNMP, NTP" />
+          <Row to="/commands" ico="terminal" title="Network commands" sub="Cisco, Junos, Aruba, Linux, Windows" />
+          <Row to="/automation" ico="bot" title="Automation" sub="read-only Python & Ansible" />
+          <Row to="/tools" ico="calc" title="Engineering tools" sub="subnet, dBm, VLAN planner" />
         </section>
       </div>
     </>
